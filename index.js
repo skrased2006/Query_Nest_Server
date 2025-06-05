@@ -79,6 +79,11 @@ app.get('/queries/email/:email', async (req, res) => {
 
   })
 
+  app.get('/recentQuery',async(req,res)=>{
+    const result=await queriesCollection.find().sort({date:-1}).limit(6).toArray();
+    res.json(result)
+  })
+
 
   
 
