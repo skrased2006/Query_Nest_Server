@@ -188,6 +188,15 @@ async function run() {
       res.json(result);
     });
 
+    app.delete('/my-recommendations/:id',async(req,res)=>{
+      const id=req.params.id;
+      const query={_id:new ObjectId(id)};
+      const result= await answersCollection.deleteOne(query);
+      res.json(result);
+      
+      
+    })
+
     // Get recommendations made for a user's queries
     app.get('/recommendations-for-me', verifyFirebaseToken,async (req, res) => {
       const email = req.query.email;
