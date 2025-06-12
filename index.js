@@ -6,7 +6,7 @@ const cors = require('cors');
 const port = process.env.PORT || 3000;
 
 app.use(cors({
-   origin: ['http://localhost:5173', 'https://your-frontend-domain.vercel.app'], 
+   origin: ['http://localhost:5173', 'https://querynest-c0266.web.app'], 
   methods: ['GET', 'POST', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
@@ -151,7 +151,7 @@ async function run() {
       res.send(result);
     });
 
-   
+    // ❗ FIXED: Delete a recommendation
     app.delete('/recommendation/:id', async (req, res) => {
   const recommendationId = req.params.id;
 
@@ -217,6 +217,7 @@ async function run() {
 
     // Confirm DB connection
     await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
    
   }
@@ -226,7 +227,7 @@ run().catch(console.dir);
 
 // Root endpoint
 app.get('/', (req, res) => {
-  res.send('Query Nest is coming!');
+  res.send('Query Nest is more commiing coming!');
 });
 
 // Start server
