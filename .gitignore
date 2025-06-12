@@ -4,8 +4,6 @@ node_modules/
 # Environment variables
 .env
 
-# Firebase credentials
-querynest.json
 
 # Vercel
 .vercel/
@@ -19,3 +17,6 @@ logs
 
 # Optional (VSCode settings)
 .vscode/
+
+.gitignore
+.vercel

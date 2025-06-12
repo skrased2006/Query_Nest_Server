@@ -5,17 +5,18 @@ const app = express();
 const cors = require('cors');
 const port = process.env.PORT || 3000;
 
+
 app.use(cors());
 app.use(express.json());
 
-// Firebase Setup
+
 const admin = require("firebase-admin");
 const serviceAccount = require("./querynest.json");
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount)
 });
 
-// Firebase Token Verify Middleware
+
 const verifyFirebaseToken = async (req, res, next) => {
   const authHeader = req.headers?.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -31,7 +32,7 @@ const verifyFirebaseToken = async (req, res, next) => {
   }
 };
 
-// Global MongoDB Connection Handling (⭐ Main part here ⭐)
+
 let cachedClient = null;
 let cachedDb = null;
 
@@ -50,37 +51,33 @@ async function connectToDatabase() {
   cachedClient = client;
   cachedDb = db;
 
-  console.log("✅ Connected to MongoDB (cached)");
+  
   return { client, db };
 }
 
-// All Routes inside main function
 async function main() {
   const { db } = await connectToDatabase();
   const queriesCollection = db.collection('queries');
   const answersCollection = db.collection('answers');
 
-  // Create Query
   app.post('/queries', async (req, res) => {
     const query = req.body;
     const result = await queriesCollection.insertOne(query);
     res.json(result);
   });
 
-  // Get All Queries
   app.get('/queries', async (req, res) => {
     const result = await queriesCollection.find().toArray();
     res.json(result);
   });
 
-  // Get Single Query By ID
+  
   app.get('/queries/id/:id', async (req, res) => {
     const id = req.params.id;
     const result = await queriesCollection.findOne({ _id: new ObjectId(id) });
     res.json(result);
   });
 
-  // Get User Queries by Email (secured)
   app.get('/queries/email/:email', verifyFirebaseToken, async (req, res) => {
     const email = req.params.email;
     if (email !== req.decodedUser.email) {
@@ -90,14 +87,12 @@ async function main() {
     res.json(result);
   });
 
-  // Delete Query
   app.delete('/queries/:id', async (req, res) => {
     const id = req.params.id;
     const result = await queriesCollection.deleteOne({ _id: new ObjectId(id) });
     res.json(result);
   });
 
-  // Update Query
   app.patch('/queries/id/:id', async (req, res) => {
     const id = req.params.id;
     const updateDoc = { $set: req.body };
@@ -109,13 +104,11 @@ async function main() {
     res.json(result);
   });
 
-  // Recent Queries (sorted by date desc, limit 6)
   app.get('/recentQuery', async (req, res) => {
     const result = await queriesCollection.find().sort({ date: -1 }).limit(6).toArray();
     res.json(result);
   });
 
-  // Post Recommendation
   app.post('/recommendation', async (req, res) => {
     const query = req.body;
     if (!query.recommendedProductId) {
@@ -132,14 +125,12 @@ async function main() {
     res.json(result);
   });
 
-  // Get Recommendations for a product
   app.get('/recommendation/:id', async (req, res) => {
     const id = req.params.id;
     const result = await answersCollection.find({ recommendedProductId: id }).toArray();
     res.send(result);
   });
 
-  // Delete Recommendation & update count
   app.delete('/recommendation/:id', async (req, res) => {
     const recommendationId = req.params.id;
     if (!ObjectId.isValid(recommendationId)) {
@@ -163,21 +154,18 @@ async function main() {
     }
   });
 
-  // My Recommendations
   app.get('/my-recommendations', verifyFirebaseToken, async (req, res) => {
     const email = req.query.email;
     const result = await answersCollection.find({ recommenderEmail: email }).toArray();
     res.json(result);
   });
 
-  // Delete My Recommendation
   app.delete('/my-recommendations/:id', async (req, res) => {
     const id = req.params.id;
     const result = await answersCollection.deleteOne({ _id: new ObjectId(id) });
     res.json(result);
   });
 
-  // Recommendations For Me
   app.get('/recommendations-for-me', verifyFirebaseToken, async (req, res) => {
     const email = req.query.email;
     const userQueries = await queriesCollection.find({ userEmail: email }).toArray();
@@ -192,7 +180,6 @@ async function main() {
 
 }
 
-// Start everything
 main().catch(err => console.error('Failed to start app:', err));
 
 app.listen(port, () => {
