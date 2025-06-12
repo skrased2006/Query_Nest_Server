@@ -5,7 +5,12 @@ const app = express();
 const cors = require('cors');
 const port = process.env.PORT || 3000;
 
-app.use(cors());
+app.use(cors({
+   origin: ['http://localhost:5173', 'https://your-frontend-domain.vercel.app'], 
+  methods: ['GET', 'POST', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
 app.use(express.json());
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.jogbo5m.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
@@ -146,7 +151,7 @@ async function run() {
       res.send(result);
     });
 
-    // ❗ FIXED: Delete a recommendation
+   
     app.delete('/recommendation/:id', async (req, res) => {
   const recommendationId = req.params.id;
 
@@ -212,9 +217,8 @@ async function run() {
 
     // Confirm DB connection
     await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
-    // Do nothing here so the connection stays alive during development
+   
   }
 }
 
