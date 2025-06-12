@@ -5,11 +5,7 @@ const app = express();
 const cors = require('cors');
 const port = process.env.PORT || 3000;
 
-app.use(cors({
-   origin: ['http://localhost:5173', 'https://querynest-c0266.web.app'], 
-  methods: ['GET', 'POST', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+app.use(cors());
 
 app.use(express.json());
 
@@ -65,20 +61,17 @@ async function run() {
     const queriesCollection = client.db("queryNestDB").collection('queries');
     const answersCollection = client.db("queryNestDB").collection("answers");
 
-    // Create a query
     app.post('/queries', async (req, res) => {
       const query = req.body;
       const result = await queriesCollection.insertOne(query);
       res.json(result);
     });
 
-    // Get all queries
     app.get('/queries', async (req, res) => {
       const result = await queriesCollection.find().toArray();
       res.json(result);
     });
 
-    // Get query by ID
     app.get('/queries/id/:id', async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
@@ -86,7 +79,7 @@ async function run() {
       res.json(result);
     });
 
-    // Get queries by user email
+    
     app.get('/queries/email/:email', verifyFirebaseToken, async (req, res) => {
       const email = req.params.email;
       if(email!==req.decodedUser.email){
@@ -97,7 +90,6 @@ async function run() {
       res.json(result);
     });
 
-    // Delete a query
     app.delete('/queries/:id', async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
@@ -105,7 +97,6 @@ async function run() {
       res.json(result);
     });
 
-    // Update a query
     app.patch('/queries/id/:id', async (req, res) => {
       const id = req.params.id;
       const updateQuery = req.body;
@@ -116,13 +107,13 @@ async function run() {
       res.json(result);
     });
 
-    // Get most recent 6 queries
+    
     app.get('/recentQuery', async (req, res) => {
       const result = await queriesCollection.find().sort({ date: -1 }).limit(6).toArray();
       res.json(result);
     });
 
-    // Add a recommendation
+    
     app.post('/recommendation', async (req, res) => {
       const query = req.body;
 
@@ -143,7 +134,6 @@ async function run() {
       res.json(result);
     });
 
-    // Get recommendations for a specific product
     app.get('/recommendation/:id', async (req, res) => {
       const id = req.params.id;
       const query = { recommendedProductId: id };
@@ -151,7 +141,6 @@ async function run() {
       res.send(result);
     });
 
-    // ❗ FIXED: Delete a recommendation
     app.delete('/recommendation/:id', async (req, res) => {
   const recommendationId = req.params.id;
 
@@ -184,7 +173,6 @@ async function run() {
 });
 
 
-    // Get recommendations made by a specific user
     app.get('/my-recommendations',verifyFirebaseToken, async (req, res) => {
       const email = req.query.email;
      
@@ -202,7 +190,6 @@ async function run() {
       
     })
 
-    // Get recommendations made for a user's queries
     app.get('/recommendations-for-me', verifyFirebaseToken,async (req, res) => {
       const email = req.query.email;
       const userQueries = await queriesCollection.find({ userEmail: email }).toArray();
@@ -215,7 +202,6 @@ async function run() {
       res.json(recommendations);
     });
 
-    // Confirm DB connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
@@ -225,12 +211,12 @@ async function run() {
 
 run().catch(console.dir);
 
-// Root endpoint
+
 app.get('/', (req, res) => {
   res.send('Query Nest is more commiing coming!');
 });
 
-// Start server
+
 app.listen(port, () => {
   console.log(`Server listening on port ${port}`);
 });

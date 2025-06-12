@@ -1,5 +1,21 @@
-node_modules
-.env
-.vercel
-.querynest.json
+# Node modules
+node_modules/
 
+# Environment variables
+.env
+
+# Firebase credentials
+querynest.json
+
+# Vercel
+.vercel/
+
+# Logs
+logs
+*.log
+
+# OS files
+.DS_Store
+
+# Optional (VSCode settings)
+.vscode/
